@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古村落导览·水墨版</title>
+    <style>
+        /* --- 全局字体与宣纸背景 --- */
+        body {
+            background-color: #333; /* 电脑背景色：深灰，衬托手机 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            /* 核心改动：使用楷体，自带中国风 */
+            font-family: 'KaiTi', 'STKaiti', 'SimSun', serif; 
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 750px;
+            /* 手机屏幕背景：米黄色，模拟宣纸/绢布 */
+            background-color: #f9f7f2; 
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            border: 8px solid #1a1a1a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 顶部标题栏：墨色 --- */
+        .header {
+            background-color: #2c3e50; /* 黛蓝偏黑 */
+            padding: 20px 0;
+            text-align: center;
+            color: #f9f7f2;
+            font-size: 20px;
+            letter-spacing: 4px; /* 字间距拉大，更有古韵 */
+            z-index: 10;
+            border-bottom: 2px solid #b83b3b; /* 底部一条朱红细线 */
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.8s ease; /* 这里的动画变慢，更优雅 */
+        }
+        
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 板块1：水墨地图 --- */
+        .map-container {
+            width: 100%;
+            height: 450px;
+            background-color: #e6e6e6;
+            border: 2px solid #555; /* 边框改为深灰 */
+            border-radius: 4px; /* 圆角变小，更硬朗 */
+            position: relative;
+            /* 占位图换成了灰色调的 */
+            background-image: url('https://via.placeholder.com/600x800/dcdcdc/666666?text=此处放入水墨地图'); 
+            background-size: cover;
+            background-position: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        /* 交互点：朱砂红 */
+        .map-point {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            background-color: #b83b3b; /* 朱红 */
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(184, 59, 59, 0.5);
+            /* 动画改为呼吸浮动 */
+            animation: breathe 3s infinite ease-in-out;
+            border: 2px solid #fff;
+        }
+
+        /* 水波纹效果 */
+        .map-point::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1px solid #b83b3b;
+            animation: ripple 2s infinite;
+        }
+
+        .point-1 { top: 35%; left: 25%; }
+        .point-2 { top: 65%; left: 60%; }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* --- 板块2：雅致卡片 --- */
+        .card {
+            background: #fff;
+            border-left: 5px solid #b83b3b; /* 左侧红色装饰条 */
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .card:hover { 
+            background-color: #fffdf9;
+            transform: translateY(-3px); 
+        }
+        .card-img {
+            height: 160px;
+            background-color: #ccc;
+            opacity: 0.9; /* 图片稍微透明一点点，融合感更好 */
+        }
+        .card-text { padding: 15px; }
+        .card-title { 
+            margin: 0 0 8px 0; 
+            font-size: 18px; 
+            color: #333; 
+            font-weight: normal; /* 去掉粗体，更清秀 */
+        }
+        .card-desc { color: #666; font-size: 14px; }
+
+        /* --- 板块3：预约清单 --- */
+        .booking-item {
+            display: flex;
+            background: rgba(255,255,255,0.6); /* 半透明背景 */
+            padding: 15px;
+            border-bottom: 1px dashed #999; /* 虚线分割 */
+            align-items: center;
+        }
+        .item-img {
+            width: 70px;
+            height: 70px;
+            background-color: #ddd;
+            border-radius: 4px;
+            margin-right: 15px;
+            border: 1px solid #999;
+        }
+        .item-info h4 { margin: 0 0 5px 0; color: #2c3e50; font-weight: normal;}
+        .btn-book {
+            background-color: transparent;
+            color: #b83b3b;
+            border: 1px solid #b83b3b;
+            padding: 6px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'KaiTi', serif;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .btn-book:hover {
+            background-color: #b83b3b;
+            color: white;
+        }
+
+        /* --- 底部导航：极简风 --- */
+        .tab-bar {
+            height: 65px;
+            background-color: #f9f7f2;
+            border-top: 1px solid #ccc;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .tab-item {
+            text-align: center;
+            font-size: 14px;
+            color: #7f8c8d; /* 灰色 */
+            cursor: pointer;
+        }
+        .tab-item div:first-child {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+        .tab-item.active {
+            color: #b83b3b; /* 激活变为朱红 */
+        }
+
+        /* --- 弹窗：信笺风格 --- */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(44, 62, 80, 0.7); /* 深蓝半透明遮罩 */
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal {
+            background: #f9f7f2;
+            width: 75%;
+            padding: 30px;
+            border: 1px solid #999;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+        }
+        /* 弹窗四个角的装饰 */
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid #b83b3b;
+            pointer-events: none;
+        }
+        .close-btn {
+            margin-top: 20px;
+            padding: 8px 25px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            font-family: 'KaiTi', serif;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="header" id="pageTitle">古村导览</div>
+
+        <div class="content-area">
+            <div id="page-1" class="page active">
+                <p style="color:#888; text-align:center; font-size:14px; margin-bottom:10px;">—— 点击红点 探寻古迹 ——</p>
+                <div class="map-container">
+                    <div class="map-point point-1" onclick="showModal('云水谣', '村中听水，静享时光。<br>特色：百年古榕树。')">壹</div>
+                    <div class="map-point point-2" onclick="showModal('望月楼', '登高望远，满目青翠。<br>特色：传统木构建筑。')">贰</div>
+                </div>
+            </div>
+
+            <div id="page-2" class="page">
+                <div class="card" onclick="showModal('村落映像', '（此处播放古风视频）<br>烟雨入江南，山水如墨染。')">
+                    <div class="card-img"></div>
+                    <div class="card-text">
+                        <h3 class="card-title">【映像】烟雨村落</h3>
+                        <p class="card-desc">点击赏阅宣传片</p>
+                    </div>
+                </div>
+                <div class="card" onclick="showModal('非遗技艺', '老师傅的手工技艺展示。')">
+                    <div class="card-img" style="background-color:#bcc;"></div>
+                    <div class="card-text">
+                        <h3 class="card-title">【非遗】竹编技艺</h3>
+                        <p class="card-desc">指尖上的传承</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-3" class="page">
+                <div style="text-align:center; margin-bottom:20px; color:#b83b3b;">❖ 雅物预约 ❖</div>
+                <div class="booking-item">
+                    <div class="item-img"></div> 
+                    <div class="item-info">
+                        <h4>手工油纸伞</h4>
+                        <p style="margin:0; font-size:14px; color:#666;">非遗传承人手作</p>
+                    </div>
+                    <button class="btn-book" onclick="bookItem()">预约</button>
+                </div>
+                <div class="booking-item">
+                    <div class="item-img" style="background-color:#cbd;"></div>
+                    <div class="item-info">
+                        <h4>青花瓷杯</h4>
+                        <p style="margin:0; font-size:14px; color:#666;">景德镇窑烧制</p>
+                    </div>
+                    <button class="btn-book" onclick="bookItem()">预约</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-item active" onclick="switchPage(1, '古村导览', this)">
+                <div>⛰️</div>
+                <div>全景</div>
+            </div>
+            <div class="tab-item" onclick="switchPage(2, '风物志', this)">
+                <div>📜</div>
+                <div>风物</div>
+            </div>
+            <div class="tab-item" onclick="switchPage(3, '雅物集', this)">
+                <div>🏮</div>
+                <div>预约</div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal">
+                <h3 id="modalTitle" style="color:#b83b3b; font-size:22px;">标题</h3>
+                <div style="width:30px; height:2px; background:#b83b3b; margin:10px auto;"></div>
+                <p id="modalContent" style="line-height:1.8; color:#555;">内容</p>
+                <button class="close-btn" onclick="closeModal()">关闭</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchPage(pageNum, title, element) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageNum).classList.add('active');
+            document.getElementById('pageTitle').innerText = title;
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modalTitle').innerHTML = title;
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        function bookItem() {
+            alert("✅ 预约已登记\n请静候佳音。");
+        }
+    </script>
+</body>
+</html>
